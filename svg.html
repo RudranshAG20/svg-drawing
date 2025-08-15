@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive SVG Drawing Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    #svgCanvas {
+      border: 2px solid black;
+      background-color: #f9f9f9;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+
+<h2>SVG Drawing Tool</h2>
+<svg id="svgCanvas" width="800" height="500"></svg>
+
+<script>
+  const svgCanvas = document.getElementById('svgCanvas');
+  let drawing = false;
+  let currentPath = null;
+
+  svgCanvas.addEventListener('mousedown', (e) => {
+    drawing = true;
+    const { x, y } = getMousePosition(e);
+    currentPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    currentPath.setAttribute('stroke', 'blue');
+    currentPath.setAttribute('fill', 'none');
+    currentPath.setAttribute('stroke-width', '2');
+    currentPath.setAttribute('d', `M${x},${y}`);
+    svgCanvas.appendChild(currentPath);
+  });
+
+  svgCanvas.addEventListener('mousemove', (e) => {
+    if (!drawing) return;
+    const { x, y } = getMousePosition(e);
+    let d = currentPath.getAttribute('d');
+    currentPath.setAttribute('d', `${d} L${x},${y}`);
+  });
+
+  svgCanvas.addEventListener('mouseup', () => {
+    drawing = false;
+    currentPath = null;
+  });
+
+  svgCanvas.addEventListener('mouseleave', () => {
+    drawing = false;
+    currentPath = null;
+  });
+
+  function getMousePosition(evt) {
+    const rect = svgCanvas.getBoundingClientRect();
+    return {
+      x: evt.clientX - rect.left,
+      y: evt.clientY - rect.top
+    };
+  }
+</script>
+
+</body>
+</html>
